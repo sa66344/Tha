@@ -4995,6 +4995,7 @@ function openPanel(){
   renderList();pickVoice();buildListen();buildReply();bindTabs();
 }
 function closePanel(){
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   stopListen();
   closeBig();
   if(panel){panel.remove();panel=null;}
@@ -5005,6 +5006,43 @@ fab.onclick=openPanel;
 document.addEventListener("keydown",function(e){
   if(e.key==="Escape"){if(big)closeBig();else if(panel)closePanel();}
 });
+})();
+</script>
+
+<style id="bottom-bar-fix">
+/* 底部翻頁列／回頂部鈕／泰文鈕：強制 fixed 貼底，含 safe-area；iOS 鍵盤收起後不重繪時由下方 script 觸發重繪 */
+nav[data-tour="page-nav"]{position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;transform:none!important;margin:0!important;z-index:30}
+nav[data-tour="page-nav"] .pagenav-fade{padding-bottom:calc(4px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}
+button[aria-label="回到頂部"]{position:fixed!important;right:16px!important;top:auto!important;bottom:calc(66px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;transform:none!important;z-index:30}
+#thFab{position:fixed!important;left:14px!important;top:auto!important;bottom:calc(60px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;z-index:40}
+nav[data-tour="page-nav"].vv-repaint,button[aria-label="回到頂部"].vv-repaint,#thFab.vv-repaint{transform:translateZ(0)!important}
+</style>
+<script>
+(function(){
+  "use strict";
+  function bars(){return document.querySelectorAll('nav[data-tour="page-nav"],button[aria-label="回到頂部"],#thFab');}
+  var raf=0;
+  function repaint(){
+    if(raf)cancelAnimationFrame(raf);
+    raf=requestAnimationFrame(function(){
+      raf=0;
+      var list=bars();
+      list.forEach(function(el){el.classList.add("vv-repaint");void el.offsetHeight;});
+      requestAnimationFrame(function(){
+        list.forEach(function(el){el.classList.remove("vv-repaint");});
+      });
+    });
+  }
+  function repaintSoon(){setTimeout(repaint,60);setTimeout(repaint,350);}
+  if(window.visualViewport){
+    window.visualViewport.addEventListener("resize",repaint);
+    window.visualViewport.addEventListener("scroll",repaint);
+  }
+  window.addEventListener("resize",repaint);
+  window.addEventListener("orientationchange",repaintSoon);
+  document.addEventListener("focusout",repaintSoon);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)repaint();});
+  repaint();
 })();
 </script>
 
